@@ -1,0 +1,412 @@
+# What the assistant knows about the data. tests/test_catalog.py fails when a table or column here does
+# not exist in the AI views. Columns: "name: meaning". Prefix "[sensitive]" = hidden from staff.
+
+tables:
+  stores:
+    description: The shops of this business.
+    grain: one row = one store
+    use_for: store names, store-wise grouping, comparing stores
+    sample_questions:
+      - mere kitne stores hain
+      - which store sold the most this month
+      - store wise sales dikhao
+      - list all my stores
+      - kaunsa store sabse accha chal raha hai
+    columns:
+      id: store id
+      name: store name, e.g. 'Sharma Dairy'
+      store_type: "'general', 'liquor', 'snacks', 'dairy' or 'other'"
+      city: city
+      is_active: true when open for business
+      created_at: timestamp, when the store was added
+
+  categories:
+    description: Product categories, shared by all stores.
+    grain: one row = one category
+    use_for: category-wise totals, filter by category
+    sample_questions:
+      - category wise sales
+      - kaunsi category sabse zyada bikti hai
+      - how many beers do we sell
+      - chocolates ka stock
+      - list of categories
+    columns:
+      id: category id
+      name: "'Beer', 'Spirits', 'Wine', 'Soft Drinks', 'Snacks', 'Biscuits', 'Chocolates', 'Milk', 'Dairy Products', 'Staples'"
+
+  products:
+    description: Product master, shared by all stores. Price is in pricebook_items, stock is in store_stock.
+    grain: one row = one product
+    use_for: product details, newest products, cost price, brand
+    sample_questions:
+      - latest added products
+      - kaunse naye product add hue
+      - Coke ka cost price
+      - Amul ke kitne products hain
+      - kaunse product kisne add kiye
+      - list all whisky items
+    columns:
+      id: product id
+      name: full name including size, e.g. 'Coca-Cola 500ml'
+      sku: stock code
+      category_id: "-> categories.id"
+      brand: brand name
+      unit_size: "pack size, e.g. '500ml', '1kg'"
+      cost_price: "[sensitive] purchase cost per unit in INR"
+      reorder_level: stock below this number is low (already used by store_stock.is_low_stock)
+      is_age_restricted: true for liquor
+      is_active: false when removed from the catalog
+      created_at: timestamp, when the product was added
+      created_by: "-> users.id"
+
+  pricebooks:
+    description: Price lists of each store.
+    grain: one row = one price list of one store
+    use_for: choose wholesale / retail / standard price
+    sample_questions:
+      - wholesale price kya hai
+      - compare retail and wholesale price
+      - snacks store ki pricebooks
+      - default pricebook kaunsi hai
+      - standard aur retail mein kitna fark hai
+    columns:
+      id: pricebook id
+      store_id: "-> stores.id"
+      name: "'Standard', 'Wholesale' or 'Retail'"
+      is_default: true for the store's normal price list
+
+  pricebook_items:
+    description: Selling price of a product in one pricebook of one store.
+    grain: one row = one product in one pricebook
+    use_for: selling price, price comparison, margin
+    sample_questions:
+      - Coke 500ml ka price
+      - Old Monk kitne ka hai
+      - sabse mehnga product
+      - Parle-G ka wholesale rate
+      - products with highest margin
+      - doodh ka bhav
+    columns:
+      id: row id
+      store_id: "-> stores.id"
+      pricebook_id: "-> pricebooks.id"
+      product_id: "-> products.id"
+      price: selling price per unit in INR
+      created_at: timestamp, when the price was first set
+
+  store_stock:
+    description: Current total stock of every product a store sells, what the Inventory page shows. Includes products with zero stock.
+    grain: one row = one product in one store
+    use_for: stock, low stock, what is running out, total stock, 'my inventory', items in inventory. Prefer this over inventory.
+    sample_questions:
+      - low stock items dikhao
+      - doodh kitna bacha hai
+      - what is running out
+      - Coke 500ml ka stock
+      - kaunsa maal khatam hone wala hai
+      - kya mangwana padega
+      - how many items in my inventory
+    columns:
+      store_id: "-> stores.id"
+      product_id: "-> products.id"
+      quantity: units in stock, all locations of the store together
+      reorder_level: minimum units wanted
+      is_low_stock: true when quantity < reorder_level
+
+  locations:
+    description: Places inside a store where stock is kept.
+    grain: one row = one place in one store
+    use_for: location names for location-wise stock
+    sample_questions:
+      - godown mein kya rakha hai
+      - stock by location
+      - cold room ka maal
+      - chiller mein kitna doodh hai
+      - shelf par kya kam hai
+    columns:
+      id: location id
+      store_id: "-> stores.id"
+      name: "e.g. 'Main shelf', 'Back godown', 'Cold room', 'Chiller', 'Back room'"
+      is_sale_location: true for the place bills take stock from
+
+  inventory:
+    description: Stock per location. Use only for location-wise questions, never for 'my inventory' or how many items.
+    grain: one row = one product in one location
+    use_for: stock in godown / cold room / chiller / shelf
+    sample_questions:
+      - Bhujia godown mein kitna hai
+      - location wise stock of Maggi
+      - chiller ka stock
+      - cold room mein beer kitni hai
+      - main shelf par kya khatam hai
+    columns:
+      id: row id
+      store_id: "-> stores.id"
+      product_id: "-> products.id"
+      location_id: "-> locations.id"
+      quantity: units in this location
+      updated_at: timestamp of the last change
+
+  inventory_movements:
+    description: History of every stock change.
+    grain: one row = one change of one product in one location
+    use_for: purchases received, damage, transfers, who changed stock
+    sample_questions:
+      - aaj kya maal aaya
+      - is mahine kitna damage hua
+      - who adjusted the stock
+      - stock history of Amul Butter
+      - kal kitna maal godown se aaya
+    columns:
+      id: row id
+      store_id: "-> stores.id"
+      product_id: "-> products.id"
+      location_id: "-> locations.id"
+      change_qty: units, positive = in, negative = out
+      reason: "'purchase', 'sale', 'adjustment', 'return', 'damage', 'transfer_in' or 'transfer_out'"
+      note: free text
+      created_at: timestamp of the change
+      created_by: "-> users.id"
+
+  accounts:
+    description: Customers (khata). Shared by all stores.
+    grain: one row = one customer
+    use_for: customer details, udhaar balance, blocked customers
+    sample_questions:
+      - kiska udhaar sabse zyada hai
+      - Ramesh ka udhaar kitna hai
+      - blocked customers list
+      - kitne wholesale customers hain
+      - 9876543210 kiska number hai
+      - top 5 customers by purchase
+    columns:
+      id: customer id
+      customer_name: name
+      home_store: name of the store the customer belongs to, ready to show
+      phone: 10 digit phone number as text
+      type: "'retail' or 'wholesale'"
+      balance: "[sensitive] udhaar the customer still owes, in INR"
+      status: 1 = active, 2 = blocked
+      created_by: "[sensitive] -> users.id, the employee who added the customer. Only for 'who added' questions"
+      created_at: timestamp, when the customer was added
+
+  sales_orders:
+    description: Bills made at the counter.
+    grain: one row = one bill
+    use_for: revenue, number of bills, payment modes, customer purchases, cancelled bills
+    sample_questions:
+      - aaj ki sales kitni hui
+      - aaj kitne bill bane
+      - UPI se kitna aaya aaj
+      - udhaar wale bills dikhao
+      - Ramesh ne is mahine kya khareeda
+      - cancelled bills this week
+      - last 7 days revenue
+    columns:
+      id: order id
+      store_id: "-> stores.id"
+      bill_no: "printed bill number, e.g. 'DAI-000123'"
+      account_id: "-> accounts.id, NULL = walk-in customer"
+      created_by: "-> users.id, who made the bill"
+      pricebook_id: "-> pricebooks.id"
+      order_date: date of sale
+      status: "'confirmed' or 'cancelled'"
+      payment_mode: "'cash', 'upi', 'card' or 'credit' (credit = udhaar / khata)"
+      total_amount: "[sensitive] bill total in INR"
+      cancelled_by: "[sensitive] -> users.id"
+      cancel_reason: "[sensitive] why it was cancelled"
+      created_at: timestamp of the bill
+
+  order_items:
+    description: Products on each bill.
+    grain: one row = one product on one bill
+    use_for: best sellers, quantity sold, what was on a bill, revenue by product or category
+    sample_questions:
+      - is mahine kaunsa maal sabse zyada bika
+      - top 5 selling products
+      - aaj Amul Taaza kitna bika
+      - bill DAI-000123 mein kya tha
+      - category wise revenue
+      - kaunsa product nahi bik raha
+    columns:
+      id: row id
+      store_id: "-> stores.id"
+      order_id: "-> sales_orders.id"
+      product_id: "-> products.id"
+      quantity: units sold
+      unit_price: "[sensitive] price per unit on this bill in INR"
+
+  users:
+    description: People who work in this business.
+    grain: one row = one user
+    use_for: who made a bill, who added a product, staff-wise sales, details of one employee
+    sample_questions:
+      - kisne sabse zyada bill banaye
+      - staff list
+      - who added this product
+      - bills by staff member
+      - mere kitne staff hain
+    columns:
+      id: user id
+      name: name
+      email: "[sensitive] login email"
+      role: "'owner', 'admin' or 'staff'"
+      is_active: true when the login works
+      created_at: "[sensitive] timestamp, when the user was added"
+
+  store_team:
+    description: Which employee works in which store. The owner is not listed, the owner has every store.
+    grain: one row = one employee in one store
+    use_for: employee list, staff list, team of a store, how many employees, where somebody works
+    sample_questions:
+      - employee list
+      - who works in this store
+      - dukaan mein kaun kaun kaam karta hai
+      - kitne karmchari hain
+      - which store does Manoj work in
+    columns:
+      store_id: "-> stores.id"
+      user_id: "-> users.id"
+
+relationships:
+  - products.category_id = categories.id
+  - products.created_by = users.id
+  - store_team.user_id = users.id
+  - store_team.store_id = stores.id
+  - pricebooks.store_id = stores.id
+  - pricebook_items.pricebook_id = pricebooks.id
+  - pricebook_items.product_id = products.id
+  - pricebook_items.store_id = stores.id
+  - store_stock.product_id = products.id
+  - store_stock.store_id = stores.id
+  - locations.store_id = stores.id
+  - inventory.product_id = products.id
+  - inventory.location_id = locations.id
+  - inventory.store_id = stores.id
+  - inventory_movements.product_id = products.id
+  - inventory_movements.location_id = locations.id
+  - inventory_movements.store_id = stores.id
+  - inventory_movements.created_by = users.id
+  - sales_orders.account_id = accounts.id
+  - sales_orders.store_id = stores.id
+  - sales_orders.created_by = users.id
+  - order_items.order_id = sales_orders.id
+  - order_items.product_id = products.id
+  - order_items.store_id = stores.id
+
+# Every rule lists the tables it is about. A rule goes into the prompt when one of them is selected.
+business_rules:
+  - tables: [sales_orders, order_items]
+    rule: Only sales_orders.status = 'confirmed' counts as a sale. Show cancelled bills only when asked for them.
+  - tables: [sales_orders, order_items]
+    rule: When the question gives no period, use the last 30 days. A question about one bill number has no period.
+  - tables: [sales_orders]
+    rule: "'aaj / today' means order_date = today. 'kal / yesterday' means order_date = yesterday. A bill count is COUNT(*) of sales_orders."
+  - tables: [sales_orders, order_items]
+    rule: "Revenue ('sales', 'today's sales', 'sales kitni hui', 'kitna aaya', 'kamai') = SUM(sales_orders.total_amount), one total, not per product. By product or category it is SUM(order_items.quantity * order_items.unit_price). Never sum total_amount after joining order_items."
+    sensitive: true
+  - tables: [order_items]
+    rule: "'top / best / high selling', 'sabse zyada bika', 'kitna bika' = SUM(order_items.quantity), never the price."
+  - tables: [sales_orders]
+    rule: "'udhaar / credit / khata' bills have payment_mode = 'credit'. 'payment wise' or 'cash vs UPI' = GROUP BY payment_mode."
+  - tables: [accounts]
+    rule: "'kiska udhaar baaki hai' = accounts.balance > 0 ORDER BY balance DESC. One customer's udhaar = accounts.balance, no bills needed."
+    sensitive: true
+  - tables: [accounts]
+    rule: "'which customer has the high / highest balance', 'sabse zyada udhaar' = ORDER BY balance DESC LIMIT 5, with customer, home_store AS store and balance."
+    sensitive: true
+  - tables: [accounts]
+    rule: "'how many customers' = one row, COUNT(*) of accounts. Filter by balance or status only when the question says so."
+  - tables: [accounts]
+    rule: "'my customers', 'customers i have', 'mere customers' = every row of accounts, because all customers of the business belong to the user. No WHERE is needed."
+  - tables: [accounts]
+    rule: A list of customers also shows home_store AS store. Never join stores to get a customer's store.
+  - tables: [sales_orders, accounts]
+    rule: Use LEFT JOIN accounts when listing or counting bills. Walk-ins have no customer, and customers of other stores are not visible.
+    staff_only: true
+  - tables: [sales_orders, accounts]
+    rule: What a customer bought = sales_orders joined by account_id and order_items, SUM(quantity) per product. Top customers = SUM(total_amount) per account_id, walk-ins left out.
+  - tables: [sales_orders]
+    rule: "'my sales', 'mere banaye bill' = sales_orders.created_by = the current user id. 'store sales', 'meri dukaan ki sales' = all rows."
+  - tables: [stores, sales_orders]
+    rule: "'which store sold most' = revenue per store, highest first. Show every store, not only the first."
+    sensitive: true
+  - tables: [stores, sales_orders]
+    rule: "'which store sold most' for staff = number of bills per store."
+    staff_only: true
+  - tables: [store_stock]
+    rule: Low stock = store_stock.is_low_stock. Show quantity and reorder_level.
+  - tables: [store_stock, inventory]
+    rule: "'How many items / products in inventory', 'kitne item hain stock mein' = number of products, COUNT(DISTINCT store_stock.product_id), as the Inventory page lists them. Name the column products. Never SUM(quantity) for it."
+  - tables: [store_stock]
+    rule: "'total stock', 'kitne units', 'saare stores mila kar' = SUM(quantity) without store. Otherwise, as in 'kitna bacha hai', 'kitna stock hai' or 'how much do we have', one row per store: product, stores.name AS store, quantity."
+  - tables: [products, order_items, pricebook_items, accounts, store_stock]
+    rule: "'top N', 'N sabse ...' = LIMIT N, exactly the number the question gives. LIMIT 5 only when the question gives no number."
+  - tables: [products]
+    rule: "'latest / newest / naye' products = ORDER BY products.created_at DESC LIMIT 5. Use is_active = true for product lists."
+  - tables: [products]
+    rule: "A plain product list ('show my products', 'saare items') = products joined with store_stock, ORDER BY name, no LIMIT."
+  - tables: [users, store_team]
+    rule: "'employee / staff / team / karmchari' = every user with role 'admin' or 'staff', not only role 'staff'. Employees are not customers, those are in accounts."
+  - tables: [store_team]
+    rule: List employees through store_team, which is limited to the stores in scope, and show name, role and store. To count employees use COUNT(DISTINCT user_id), one person can work in several stores.
+  - tables: [pricebook_items, pricebooks]
+    rule: Price without a named pricebook = the default pricebook ids given in the context. 'wholesale' / 'retail' / 'standard' = pricebooks.name.
+  - tables: [pricebook_items, products]
+    rule: Margin = pricebook_items.price - products.cost_price, default pricebook.
+    sensitive: true
+  - tables: [stores, pricebook_items, store_stock, inventory, sales_orders, order_items]
+    rule: Price, stock and sales belong to a store. When more than one store is in scope, join stores and show its name for price and stock, and for sales only when the question compares stores.
+  - tables: [products, sales_orders, order_items, accounts]
+    rule: Top N without a number = 5.
+
+# Spoken word -> the word used in the data. Applied to product, category and customer names and to the
+# counter search. The longest phrase wins.
+value_aliases:
+  coke: Coca-Cola
+  coca cola: Coca-Cola
+  cocacola: Coca-Cola
+  coka cola: Coca-Cola
+  कोक: Coca-Cola
+  कोका कोला: Coca-Cola
+  thums: Thums Up
+  thums up: Thums Up
+  thumbs up: Thums Up
+  थम्स अप: Thums Up
+  parle g: Parle-G
+  parleg: Parle-G
+  पारले जी: Parle-G
+  मैगी: Maggi
+  atta: Aashirvaad Atta
+  doodh: Milk
+  dudh: Milk
+  दूध: Milk
+  beer: Beer
+  बीयर: Beer
+  cold drink: Soft Drinks
+  cold drinks: Soft Drinks
+  colddrink: Soft Drinks
+  thanda: Soft Drinks
+  biscuit: Biscuits
+  biskut: Biscuits
+  chocolate: Chocolates
+  daru: Spirits
+  sharab: Spirits
+  namkeen: Haldiram
+  chaas: Buttermilk
+  chhachh: Buttermilk
+  makhan: Butter
+  dahi: Dahi
+  curd: Dahi
+  दही: Dahi
+  पनीर: Paneer
+  घी: Ghee
+  pani: Kinley Water
+  रमेश: Ramesh
+
+# Words people use for a store of each type.
+store_aliases:
+  liquor: [liquor, daru, sharab, wine, theka, दारू, शराब]
+  snacks: [snacks, snack, namkeen, स्नैक्स]
+  dairy: [dairy, milk, doodh, dudh, डेयरी, दूध]
+  general: [general, kirana, किराना]

@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/*
+ * App theme: the grays carry a little green, so every page (borders, table heads, muted text)
+ * matches the teal brand. Lightness matches Tailwind's slate, so text contrast stays the same.
+ */
+@theme {
+  --color-slate-50: #f3f9f6;
+  --color-slate-100: #e7f2ec;
+  --color-slate-200: #d5e7dd;
+  --color-slate-300: #b9d5c6;
+  --color-slate-400: #8aa99a;
+  --color-slate-500: #617d70;
+  --color-slate-600: #4a6457;
+  --color-slate-700: #384e43;
+  --color-slate-800: #22342b;
+  --color-slate-900: #13221b;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+button:not(:disabled),
+select,
+summary {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--color-teal-600);
+  outline-offset: 1px;
+}
+/* Chat: the stage label slides in when the backend reports a new stage; the dots breathe meanwhile. */
+@keyframes chat-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes chat-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.chat-stage {
+  animation: chat-stage-in 280ms ease-out both;
+}
+.chat-dot {
+  animation: chat-dot 1.2s ease-in-out infinite;
+}
+@keyframes chat-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.chat-drawer {
+  animation: chat-drawer-in 200ms ease-out both;
+}
+/* The chat box draws the focus ring around the whole field, not around the textarea inside it. */
+.chat-input:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+
+/* Receipt printing: only the bill, laid out for an 80 mm roll. */
+@media print {
+  @page {
+    margin: 4mm; /* the paper size comes from the receipt printer */
+  }
+  body:has(.receipt) *:not(:has(.receipt), .receipt, .receipt *) {
+    display: none !important;
+  }
+  *:has(.receipt) {
+    display: block !important;
+    position: static !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: white !important;
+    box-shadow: none !important;
+  }
+  .receipt {
+    width: 72mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: 12px;
+  }
+}

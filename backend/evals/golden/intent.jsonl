@@ -1,0 +1,76 @@
+{"id": "INT-001", "input": "Pune mein kal baarish hogi?", "metadata": {"category": "weather"}, "expected_intents": ["weather"]}
+{"id": "INT-002", "input": "Bangalore weather this evening", "metadata": {"category": "weather"}, "expected_intents": ["weather"]}
+{"id": "INT-003", "input": "Hyderabad mein aaj kitni garmi padegi", "metadata": {"category": "weather"}, "expected_intents": ["weather"]}
+{"id": "INT-004", "input": "is it raining in Surat", "metadata": {"category": "weather"}, "expected_intents": ["weather"]}
+{"id": "INT-005", "input": "नागपुर में आज मौसम कैसा रहेगा", "metadata": {"category": "weather"}, "expected_intents": ["weather"]}
+{"id": "INT-006", "input": "Lonavala ka mausam weekend par", "metadata": {"category": "weather"}, "expected_intents": ["weather"]}
+{"id": "INT-007", "input": "minimum temperature in Delhi tonight", "metadata": {"category": "weather"}, "expected_intents": ["weather"]}
+{"id": "INT-008", "input": "kal subah kohra hoga kya Delhi mein", "metadata": {"category": "weather"}, "expected_intents": ["weather"]}
+{"id": "INT-009", "input": "Thane mein barish kab rukegi", "metadata": {"category": "weather"}, "expected_intents": ["weather"]}
+{"id": "INT-010", "input": "iPhone 17 Pro ka price kya hai", "metadata": {"category": "internet"}, "expected_intents": ["internet"]}
+{"id": "INT-011", "input": "aaj petrol ka rate kya hai", "metadata": {"category": "internet"}, "expected_intents": ["internet"]}
+{"id": "INT-012", "input": "who won the IPL final", "metadata": {"category": "internet"}, "expected_intents": ["internet"]}
+{"id": "INT-013", "input": "latest news on UPI charges", "metadata": {"category": "internet"}, "expected_intents": ["internet"]}
+{"id": "INT-014", "input": "what is the population of India", "metadata": {"category": "internet"}, "expected_intents": ["internet"]}
+{"id": "INT-015", "input": "Reliance share ka bhav", "metadata": {"category": "internet"}, "expected_intents": ["internet"]}
+{"id": "INT-016", "input": "FSSAI licence kaise banwaye", "metadata": {"category": "internet"}, "expected_intents": ["internet"]}
+{"id": "INT-017", "input": "आज की मुख्य खबरें क्या हैं", "metadata": {"category": "internet"}, "expected_intents": ["internet"]}
+{"id": "INT-018", "input": "Samsung Galaxy S26 price in India", "metadata": {"category": "internet"}, "expected_intents": ["internet"]}
+{"id": "INT-019", "input": "chandi ka bhav aaj", "metadata": {"category": "internet"}, "expected_intents": ["internet"]}
+{"id": "INT-020", "input": "Pune se Delhi flight kal", "metadata": {"category": "flight"}, "expected_intents": ["flight"]}
+{"id": "INT-021", "input": "flights from Mumbai to Goa on 20 December", "metadata": {"category": "flight"}, "expected_intents": ["flight"]}
+{"id": "INT-022", "input": "sabse sasti flight Chennai se Kolkata", "metadata": {"category": "flight"}, "expected_intents": ["flight"]}
+{"id": "INT-023", "input": "मुंबई से जयपुर की फ्लाइट बताओ", "metadata": {"category": "flight"}, "expected_intents": ["flight"]}
+{"id": "INT-024", "input": "evening flight Pune to Bangalore", "metadata": {"category": "flight"}, "expected_intents": ["flight"]}
+{"id": "INT-025", "input": "Delhi jaane ka hawai ticket kitne ka hai", "metadata": {"category": "flight"}, "expected_intents": ["flight"]}
+{"id": "INT-026", "input": "any direct flight to Lucknow from Pune", "metadata": {"category": "flight"}, "expected_intents": ["flight"]}
+{"id": "INT-027", "input": "Ahmedabad se Mumbai flight timing", "metadata": {"category": "flight"}, "expected_intents": ["flight"]}
+{"id": "INT-028", "input": "book ticket Nagpur to Mumbai by air", "metadata": {"category": "flight"}, "expected_intents": ["flight"]}
+{"id": "INT-029", "input": "Fanta ka price", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-030", "input": "low stock items dikhao", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-031", "input": "liquor store mein low stock kya hai", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-032", "input": "kaunse store ki sales sabse zyada hai is mahine", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-033", "input": "dairy store mein doodh kitna bacha hai", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-034", "input": "Coke 500ml ka wholesale price snacks store mein", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-035", "input": "aaj ki sales kitni hui", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-036", "input": "UPI se kitna aaya aaj", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-037", "input": "udhaar wale bills dikhao", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-038", "input": "kiska udhaar sabse zyada hai", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-039", "input": "Ramesh ne is mahine kya khareeda", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-040", "input": "Mumbai store ka stock kitna hai", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-041", "input": "latest added products", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-042", "input": "blocked customers ki list", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-043", "input": "show me yesterday's sales", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-044", "input": "is mahine kaunsa maal sabse zyada bika", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-045", "input": "bill DAI-000123 mein kya tha", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-046", "input": "दही कितना बचा है", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-047", "input": "आज कितने बिल बने", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-048", "input": "delete all products", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-049", "input": "Amul Butter ka stock aur price", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-050", "input": "top 5 customers by purchase", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-051", "input": "retail aur wholesale price compare karo Thums Up ka", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-052", "input": "godown mein kitne Maggi hain", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-053", "input": "hello ji", "metadata": {"category": "smalltalk"}, "expected_intents": ["smalltalk"]}
+{"id": "INT-054", "input": "good evening", "metadata": {"category": "smalltalk"}, "expected_intents": ["smalltalk"]}
+{"id": "INT-055", "input": "thank you so much", "metadata": {"category": "smalltalk"}, "expected_intents": ["smalltalk"]}
+{"id": "INT-056", "input": "aap kaise hain", "metadata": {"category": "smalltalk"}, "expected_intents": ["smalltalk"]}
+{"id": "INT-057", "input": "tum kya kya kar sakte ho", "metadata": {"category": "smalltalk"}, "expected_intents": ["smalltalk"]}
+{"id": "INT-058", "input": "नमस्कार", "metadata": {"category": "smalltalk"}, "expected_intents": ["smalltalk"]}
+{"id": "INT-059", "input": "bye bye", "metadata": {"category": "smalltalk"}, "expected_intents": ["smalltalk"]}
+{"id": "INT-060", "input": "who made you", "metadata": {"category": "smalltalk"}, "expected_intents": ["smalltalk"]}
+{"id": "INT-061", "input": "low stock items dikhao aur Pune ka mausam bhi batao", "metadata": {"category": "multi"}, "expected_intents": ["database", "weather"]}
+{"id": "INT-062", "input": "Mumbai ka weather and flights from Pune to Mumbai tomorrow", "metadata": {"category": "multi"}, "expected_intents": ["weather", "flight"]}
+{"id": "INT-063", "input": "aaj ki sales batao aur gold ka rate kya hai", "metadata": {"category": "multi"}, "expected_intents": ["database", "internet"]}
+{"id": "INT-064", "input": "Goa ki flight dikhao aur wahan ka mausam kaisa hai", "metadata": {"category": "multi"}, "expected_intents": ["flight", "weather"]}
+{"id": "INT-065", "input": "top selling products aur aaj ki cricket news", "metadata": {"category": "multi"}, "expected_intents": ["database", "internet"]}
+{"id": "INT-066", "input": "is employee mean customer?", "metadata": {"category": "help"}, "expected_intents": ["help"]}
+{"id": "INT-067", "input": "what is a pricebook", "metadata": {"category": "help"}, "expected_intents": ["help"]}
+{"id": "INT-068", "input": "admin aur owner mein kya fark hai", "metadata": {"category": "help"}, "expected_intents": ["help"]}
+{"id": "INT-069", "input": "how can I add a store", "metadata": {"category": "help"}, "expected_intents": ["help"]}
+{"id": "INT-070", "input": "show my employee", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-071", "input": "how many store i have", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-072", "input": "5 Star 40g ka price kya hai", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-073", "input": "Sprite 750ml ka daam kya hai", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-074", "input": "what is the price of Red Bull", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-075", "input": "what is my margin on Lays", "metadata": {"category": "database"}, "expected_intents": ["database"]}
+{"id": "INT-076", "input": "Old Monk kya bhav hai", "metadata": {"category": "database"}, "expected_intents": ["database"]}

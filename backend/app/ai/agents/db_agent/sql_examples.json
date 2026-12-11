@@ -1,0 +1,218 @@
+[
+  {
+    "question": "Parle-G 250g ka price kya hai",
+    "sql": "SELECT p.name AS product, s.name AS store, pi.price AS price_rs FROM pricebook_items pi JOIN products p ON p.id = pi.product_id JOIN stores s ON s.id = pi.store_id WHERE p.id IN (41) AND pi.pricebook_id IN ({default_pricebook_ids}) ORDER BY store"
+  },
+  {
+    "question": "wholesale price of Maggi Noodles",
+    "sql": "SELECT p.name AS product, s.name AS store, pi.price AS price_rs FROM pricebook_items pi JOIN pricebooks pb ON pb.id = pi.pricebook_id JOIN products p ON p.id = pi.product_id JOIN stores s ON s.id = pi.store_id WHERE p.id IN (38) AND pb.name = 'Wholesale' ORDER BY store"
+  },
+  {
+    "question": "Sprite ka standard, wholesale aur retail price compare karo",
+    "sql": "SELECT s.name AS store, pb.name AS pricebook, pi.price AS price_rs FROM pricebook_items pi JOIN pricebooks pb ON pb.id = pi.pricebook_id JOIN stores s ON s.id = pi.store_id WHERE pi.product_id IN (23) ORDER BY store, price_rs"
+  },
+  {
+    "question": "sabse mehnge 5 product",
+    "sql": "SELECT p.name AS product, s.name AS store, pi.price AS price_rs FROM pricebook_items pi JOIN products p ON p.id = pi.product_id JOIN stores s ON s.id = pi.store_id WHERE pi.pricebook_id IN ({default_pricebook_ids}) AND p.is_active ORDER BY price_rs DESC, product LIMIT 5"
+  },
+  {
+    "question": "biscuits ka price list",
+    "sql": "SELECT p.name AS product, s.name AS store, pi.price AS price_rs FROM pricebook_items pi JOIN products p ON p.id = pi.product_id JOIN stores s ON s.id = pi.store_id WHERE p.category_id IN (6) AND p.is_active AND pi.pricebook_id IN ({default_pricebook_ids}) ORDER BY product, store"
+  },
+  {
+    "question": "which products have the highest margin",
+    "sql": "SELECT p.name AS product, s.name AS store, pi.price - p.cost_price AS margin_rs FROM pricebook_items pi JOIN products p ON p.id = pi.product_id JOIN stores s ON s.id = pi.store_id WHERE pi.pricebook_id IN ({default_pricebook_ids}) AND p.is_active ORDER BY margin_rs DESC, product LIMIT 5"
+  },
+  {
+    "question": "Sprite ka cost price kitna hai",
+    "sql": "SELECT name AS product, cost_price AS cost_rs FROM products WHERE id IN (23)"
+  },
+  {
+    "question": "kaunsa saman khatam hone wala hai",
+    "sql": "SELECT p.name AS product, s.name AS store, k.quantity, k.reorder_level FROM store_stock k JOIN products p ON p.id = k.product_id JOIN stores s ON s.id = k.store_id WHERE k.is_low_stock ORDER BY store, k.quantity, product"
+  },
+  {
+    "question": "how many items are low on stock in each store",
+    "sql": "SELECT s.name AS store, COUNT(k.product_id) FILTER (WHERE k.is_low_stock) AS low_stock_items FROM stores s LEFT JOIN store_stock k ON k.store_id = s.id GROUP BY s.name ORDER BY low_stock_items DESC, store"
+  },
+  {
+    "question": "Thums Up 750ml kitna stock mein hai",
+    "sql": "SELECT p.name AS product, s.name AS store, k.quantity FROM store_stock k JOIN products p ON p.id = k.product_id JOIN stores s ON s.id = k.store_id WHERE p.id IN (22) ORDER BY store"
+  },
+  {
+    "question": "total stock of Bisleri Soda in all stores together",
+    "sql": "SELECT p.name AS product, COALESCE(SUM(k.quantity), 0) AS total_quantity FROM store_stock k JOIN products p ON p.id = k.product_id WHERE p.id IN (19) GROUP BY p.name"
+  },
+  {
+    "question": "beer ka stock dikhao",
+    "sql": "SELECT p.name AS product, s.name AS store, k.quantity FROM store_stock k JOIN products p ON p.id = k.product_id JOIN stores s ON s.id = k.store_id WHERE p.category_id IN (1) ORDER BY product, store"
+  },
+  {
+    "question": "Balaji Wafers godown mein kitna hai aur shelf par kitna",
+    "sql": "SELECT p.name AS product, s.name AS store, l.name AS location, i.quantity FROM inventory i JOIN products p ON p.id = i.product_id JOIN locations l ON l.id = i.location_id JOIN stores s ON s.id = i.store_id WHERE p.id IN (36) ORDER BY store, location"
+  },
+  {
+    "question": "cold room mein kya kya rakha hai",
+    "sql": "SELECT p.name AS product, i.quantity FROM inventory i JOIN products p ON p.id = i.product_id JOIN locations l ON l.id = i.location_id WHERE l.name ILIKE '%cold room%' AND i.quantity > 0 ORDER BY product"
+  },
+  {
+    "question": "kal kaunsa maal aaya",
+    "sql": "SELECT p.name AS product, l.name AS location, SUM(m.change_qty) AS quantity FROM inventory_movements m JOIN products p ON p.id = m.product_id JOIN locations l ON l.id = m.location_id WHERE m.reason = 'purchase' AND m.created_at::date = '{yesterday}' GROUP BY p.name, l.name ORDER BY product"
+  },
+  {
+    "question": "naye aaye products kaunse hain",
+    "sql": "SELECT p.name AS product, c.name AS category, p.created_at::date AS added_on FROM products p JOIN categories c ON c.id = p.category_id WHERE p.is_active ORDER BY p.created_at DESC LIMIT 5"
+  },
+  {
+    "question": "kis category mein kitne products hain",
+    "sql": "SELECT c.name AS category, COUNT(p.id) AS products FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.is_active GROUP BY c.name ORDER BY products DESC, category"
+  },
+  {
+    "question": "top 10 best selling items",
+    "sql": "SELECT p.name AS product, SUM(oi.quantity) AS quantity FROM order_items oi JOIN sales_orders so ON so.id = oi.order_id JOIN products p ON p.id = oi.product_id WHERE so.status = 'confirmed' AND so.order_date BETWEEN '{last_30_days_start}' AND '{today}' GROUP BY p.name ORDER BY quantity DESC, product LIMIT 10"
+  },
+  {
+    "question": "pichle hafte sabse zyada kya bika",
+    "sql": "SELECT p.name AS product, SUM(oi.quantity) AS quantity FROM order_items oi JOIN sales_orders so ON so.id = oi.order_id JOIN products p ON p.id = oi.product_id WHERE so.status = 'confirmed' AND so.order_date BETWEEN '{last_week_start}' AND '{last_week_end}' GROUP BY p.name ORDER BY quantity DESC, product LIMIT 5"
+  },
+  {
+    "question": "is mahine kaunsi chocolate sabse zyada biki",
+    "sql": "SELECT p.name AS product, SUM(oi.quantity) AS quantity FROM order_items oi JOIN sales_orders so ON so.id = oi.order_id JOIN products p ON p.id = oi.product_id WHERE so.status = 'confirmed' AND p.category_id IN (7) AND so.order_date BETWEEN '{this_month_start}' AND '{today}' GROUP BY p.name ORDER BY quantity DESC, product LIMIT 5"
+  },
+  {
+    "question": "kal Maggi kitni biki",
+    "sql": "SELECT p.name AS product, COALESCE(SUM(oi.quantity) FILTER (WHERE so.status = 'confirmed' AND so.order_date = '{yesterday}'), 0) AS quantity FROM products p LEFT JOIN order_items oi ON oi.product_id = p.id LEFT JOIN sales_orders so ON so.id = oi.order_id WHERE p.id IN (38) GROUP BY p.name"
+  },
+  {
+    "question": "which products did not sell at all in the last 30 days",
+    "sql": "SELECT p.name AS product, s.name AS store, k.quantity AS stock FROM store_stock k JOIN products p ON p.id = k.product_id JOIN stores s ON s.id = k.store_id WHERE NOT EXISTS (SELECT 1 FROM order_items oi JOIN sales_orders so ON so.id = oi.order_id WHERE oi.product_id = k.product_id AND oi.store_id = k.store_id AND so.status = 'confirmed' AND so.order_date BETWEEN '{last_30_days_start}' AND '{today}') ORDER BY product, store"
+  },
+  {
+    "question": "total revenue last 7 days",
+    "sql": "SELECT COALESCE(SUM(total_amount), 0) AS revenue_rs FROM sales_orders WHERE status = 'confirmed' AND order_date BETWEEN '{last_7_days_start}' AND '{today}'"
+  },
+  {
+    "question": "har store ki kamai alag alag batao",
+    "sql": "SELECT s.name AS store, COALESCE(SUM(so.total_amount), 0) AS revenue_rs, COUNT(so.id) AS bills FROM stores s LEFT JOIN sales_orders so ON so.store_id = s.id AND so.status = 'confirmed' AND so.order_date BETWEEN '{last_30_days_start}' AND '{today}' GROUP BY s.name ORDER BY revenue_rs DESC, store"
+  },
+  {
+    "question": "number of bills in each store last month",
+    "sql": "SELECT s.name AS store, COUNT(so.id) AS bills FROM stores s LEFT JOIN sales_orders so ON so.store_id = s.id AND so.status = 'confirmed' AND so.order_date BETWEEN '{last_month_start}' AND '{last_month_end}' GROUP BY s.name ORDER BY bills DESC, store"
+  },
+  {
+    "question": "din ke hisaab se revenue last 7 days",
+    "sql": "SELECT order_date AS day, SUM(total_amount) AS revenue_rs FROM sales_orders WHERE status = 'confirmed' AND order_date BETWEEN '{last_7_days_start}' AND '{today}' GROUP BY order_date ORDER BY day"
+  },
+  {
+    "question": "revenue by category this month",
+    "sql": "SELECT c.name AS category, SUM(oi.quantity * oi.unit_price) AS revenue_rs FROM order_items oi JOIN sales_orders so ON so.id = oi.order_id JOIN products p ON p.id = oi.product_id JOIN categories c ON c.id = p.category_id WHERE so.status = 'confirmed' AND so.order_date BETWEEN '{this_month_start}' AND '{today}' GROUP BY c.name ORDER BY revenue_rs DESC, category"
+  },
+  {
+    "question": "kaunsi category ke kitne units bike",
+    "sql": "SELECT c.name AS category, SUM(oi.quantity) AS quantity FROM order_items oi JOIN sales_orders so ON so.id = oi.order_id JOIN products p ON p.id = oi.product_id JOIN categories c ON c.id = p.category_id WHERE so.status = 'confirmed' AND so.order_date BETWEEN '{last_30_days_start}' AND '{today}' GROUP BY c.name ORDER BY quantity DESC, category"
+  },
+  {
+    "question": "maine aaj kitne bill banaye",
+    "sql": "SELECT COUNT(*) AS bills FROM sales_orders WHERE status = 'confirmed' AND created_by = {user_id} AND order_date = '{today}'"
+  },
+  {
+    "question": "kis staff ne kitne bill kaate",
+    "sql": "SELECT u.name AS staff, COUNT(*) AS bills FROM sales_orders so JOIN users u ON u.id = so.created_by WHERE so.status = 'confirmed' AND so.order_date BETWEEN '{last_30_days_start}' AND '{today}' GROUP BY u.name ORDER BY bills DESC, staff"
+  },
+  {
+    "question": "Vijay Shinde ka balance",
+    "sql": "SELECT customer_name AS customer, balance AS balance_rs FROM accounts WHERE id IN (6)"
+  },
+  {
+    "question": "blocked wholesale customers",
+    "sql": "SELECT customer_name AS customer, home_store AS store, phone, type FROM accounts WHERE status = 2 AND type = 'wholesale' ORDER BY customer"
+  },
+  {
+    "question": "how many active customers do we have",
+    "sql": "SELECT COUNT(*) AS customers FROM accounts WHERE status = 1"
+  },
+  {
+    "question": "total number of customers",
+    "sql": "SELECT COUNT(*) AS customers FROM accounts"
+  },
+  {
+    "question": "list all my customers",
+    "sql": "SELECT customer_name AS customer, home_store AS store, phone, type FROM accounts ORDER BY customer"
+  },
+  {
+    "question": "customers with the highest balance",
+    "sql": "SELECT customer_name AS customer, home_store AS store, balance AS balance_rs FROM accounts WHERE balance > 0 ORDER BY balance DESC, customer LIMIT 5"
+  },
+  {
+    "question": "kal ki total sales kitni hui",
+    "sql": "SELECT COALESCE(SUM(total_amount), 0) AS revenue_rs FROM sales_orders WHERE status = 'confirmed' AND order_date = '{yesterday}'"
+  },
+  {
+    "question": "is hafte kitne bill bane",
+    "sql": "SELECT COUNT(*) AS bills FROM sales_orders WHERE status = 'confirmed' AND order_date BETWEEN '{this_week_start}' AND '{today}'"
+  },
+  {
+    "question": "kal cash aur card se kitna aaya",
+    "sql": "SELECT payment_mode, SUM(total_amount) AS amount_rs FROM sales_orders WHERE status = 'confirmed' AND payment_mode IN ('cash', 'card') AND order_date = '{yesterday}' GROUP BY payment_mode ORDER BY amount_rs DESC"
+  },
+  {
+    "question": "is mahine payment mode wise kitna paisa aaya",
+    "sql": "SELECT payment_mode, COUNT(*) AS bills, SUM(total_amount) AS amount_rs FROM sales_orders WHERE status = 'confirmed' AND order_date BETWEEN '{this_month_start}' AND '{today}' GROUP BY payment_mode ORDER BY amount_rs DESC"
+  },
+  {
+    "question": "is hafte ke udhaar bills",
+    "sql": "SELECT so.bill_no, a.customer_name AS customer, so.order_date AS day, so.total_amount AS amount_rs FROM sales_orders so JOIN accounts a ON a.id = so.account_id WHERE so.status = 'confirmed' AND so.payment_mode = 'credit' AND so.order_date BETWEEN '{this_week_start}' AND '{today}' ORDER BY so.order_date DESC, so.bill_no DESC"
+  },
+  {
+    "question": "kin customers ka khata baaki hai",
+    "sql": "SELECT customer_name AS customer, home_store AS store, phone, balance AS balance_rs FROM accounts WHERE balance > 0 ORDER BY balance DESC, customer"
+  },
+  {
+    "question": "Kavita Rane ne pichle mahine kya liya",
+    "sql": "SELECT p.name AS product, SUM(oi.quantity) AS quantity FROM sales_orders so JOIN order_items oi ON oi.order_id = so.id JOIN products p ON p.id = oi.product_id WHERE so.status = 'confirmed' AND so.account_id IN (8) AND so.order_date BETWEEN '{last_month_start}' AND '{last_month_end}' GROUP BY p.name ORDER BY quantity DESC, product"
+  },
+  {
+    "question": "best customers last month",
+    "sql": "SELECT a.customer_name AS customer, SUM(so.total_amount) AS amount_rs, COUNT(*) AS bills FROM sales_orders so JOIN accounts a ON a.id = so.account_id WHERE so.status = 'confirmed' AND so.order_date BETWEEN '{last_month_start}' AND '{last_month_end}' GROUP BY a.id, a.customer_name ORDER BY amount_rs DESC, customer LIMIT 5"
+  },
+  {
+    "question": "bill LIQ-000010 ke items dikhao",
+    "sql": "SELECT p.name AS product, oi.quantity, oi.unit_price AS price_rs, oi.quantity * oi.unit_price AS amount_rs FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id IN (10) ORDER BY product"
+  },
+  {
+    "question": "bill SNA-000010 mein kaunse products the",
+    "sql": "SELECT p.name AS product, oi.quantity FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id IN (363) ORDER BY product"
+  },
+  {
+    "question": "pichle hafte ke cancelled bills",
+    "sql": "SELECT so.bill_no, s.name AS store, so.order_date AS day, so.cancel_reason AS reason FROM sales_orders so JOIN stores s ON s.id = so.store_id WHERE so.status = 'cancelled' AND so.order_date BETWEEN '{last_week_start}' AND '{last_week_end}' ORDER BY so.order_date DESC, so.bill_no"
+  },
+  {
+    "question": "average bill value this month",
+    "sql": "SELECT ROUND(AVG(total_amount), 2) AS average_bill_rs FROM sales_orders WHERE status = 'confirmed' AND order_date BETWEEN '{this_month_start}' AND '{today}'"
+  },
+  {
+    "question": "employees ki list dikhao",
+    "sql": "SELECT u.name AS employee, u.role, s.name AS store FROM store_team t JOIN users u ON u.id = t.user_id JOIN stores s ON s.id = t.store_id WHERE u.is_active ORDER BY store, employee"
+  },
+  {
+    "question": "how many employees work for me",
+    "sql": "SELECT COUNT(DISTINCT t.user_id) AS employees FROM store_team t JOIN users u ON u.id = t.user_id WHERE u.is_active"
+  },
+  {
+    "question": "tell me about employee Deepa",
+    "sql": "SELECT u.name AS employee, u.role, s.name AS store, u.is_active AS active FROM users u LEFT JOIN store_team t ON t.user_id = u.id LEFT JOIN stores s ON s.id = t.store_id WHERE u.id IN (2) ORDER BY store"
+  },
+  {
+    "question": "total number of stores",
+    "sql": "SELECT name AS store, store_type AS type, city FROM stores ORDER BY store"
+  },
+  {
+    "question": "list all the products we sell",
+    "sql": "SELECT p.name AS product, s.name AS store, k.quantity FROM store_stock k JOIN products p ON p.id = k.product_id JOIN stores s ON s.id = k.store_id ORDER BY product, store"
+  },
+  {
+    "question": "how many items in my inventory",
+    "sql": "SELECT COUNT(DISTINCT k.product_id) AS products FROM store_stock k"
+  }
+]
