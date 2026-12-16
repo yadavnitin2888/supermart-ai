@@ -2,6 +2,35 @@
 name = "supermart-ai-backend"
 version = "0.1.0"
 requires-python = ">=3.11"
+# Vercel installs from this list (pyproject.toml takes precedence over requirements.txt).
+dependencies = [
+    "fastapi==0.165.2",
+    "uvicorn[standard]==0.55.0",
+    "sqlalchemy==2.1.10",
+    "psycopg[binary,pool]==3.3.9",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "python-jose[cryptography]==3.5.0",
+    "passlib[bcrypt]==1.9.6",
+    "bcrypt==4.0.1",
+    "langgraph==1.2.25",
+    "langchain-core==1.9.2",
+    "langchain-openai==1.8.7",
+    "langchain-anthropic==1.9.0",
+    "numpy==2.4.6",
+    "rapidfuzz==3.14.7",
+    "sqlglot==30.38.0",
+    "PyYAML==6.0.4",
+    "httpx==0.29.0",
+    "tzdata==2026.6",
+]
+
+[project.optional-dependencies]
+# Pulls in PyTorch, which is far larger than the Vercel function size limit, so it is not installed there.
+embeddings = ["sentence-transformers==6.3.0"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
 
 [tool.ruff]
 line-length = 120

@@ -1,5 +1,6 @@
 import logging
 from contextlib import asynccontextmanager
+from importlib.util import find_spec
 from threading import Thread
 
 from fastapi import FastAPI
@@ -24,7 +25,7 @@ if not _app_log.handlers:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     # Load the embedding model now, in the background, so the first question does not wait for it.
-    if is_configured():
+    if is_configured() and find_spec("sentence_transformers"):
         Thread(target=routes.search, args=("warm up",), daemon=True).start()
     yield
 
