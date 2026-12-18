@@ -45,3 +45,11 @@ for module in (auth, stores, users, products, pricebooks, inventory, accounts, s
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok"}
+
+@app.get("/")
+async def root():
+    return {
+        "status": "success",
+        "message": "supermart-ai API is running",
+        "docs": "/docs"
+    }
