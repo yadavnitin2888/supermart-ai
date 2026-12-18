@@ -19,6 +19,4 @@ rapidfuzz==3.14.7
 sqlglot==30.38.0
 PyYAML==6.0.4
 httpx==0.29.0
-pytest==9.2.0
-ruff==0.17.6
 tzdata==2026.6
