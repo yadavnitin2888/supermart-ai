@@ -1,10 +1,14 @@
 """One error format for the whole API: {"error": {"code", "message", ...}}."""
 
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 from starlette.exceptions import HTTPException
+
+_log = logging.getLogger("app")
 
 
 class AppError(Exception):
@@ -49,3 +53,13 @@ def install_error_handlers(app: FastAPI) -> None:
         if getattr(exc.orig, "sqlstate", "") == "23505":
             return _response(409, "duplicate", "A record with the same value already exists")
         return _response(400, "invalid_reference", "The request refers to something that does not exist")
+
+    @app.exception_handler(OperationalError)
+    def db_operational_error(_: Request, exc: OperationalError) -> JSONResponse:
+        _log.exception("Database connection error: %s", exc)
+        return _response(503, "database_unavailable", "Database is temporarily unavailable")
+
+    @app.exception_handler(SQLAlchemyError)
+    def db_error(_: Request, exc: SQLAlchemyError) -> JSONResponse:
+        _log.exception("Database error: %s", exc)
+        return _response(500, "database_error", "A database error occurred")
