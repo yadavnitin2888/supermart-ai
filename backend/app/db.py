@@ -36,14 +36,26 @@ class Scope:
 def app_engine() -> Engine:
     s = get_settings()
     url = s.db_url(s.app_db_user, s.app_db_pass)
-    return create_engine(url, pool_size=10, max_overflow=20, pool_pre_ping=True)
+    return create_engine(
+        url,
+        pool_size=10,
+        max_overflow=20,
+        pool_pre_ping=True,
+        connect_args={"sslmode": "require"},
+    )
 
 
 @lru_cache
 def ai_engine() -> Engine:
     s = get_settings()
     url = s.db_url(s.ai_db_user, s.ai_db_pass)
-    return create_engine(url, pool_size=5, max_overflow=10, pool_pre_ping=True)
+    return create_engine(
+        url,
+        pool_size=5,
+        max_overflow=10,
+        pool_pre_ping=True,
+        connect_args={"sslmode": "require"},
+    )
 
 
 def set_scope(conn: Connection, scope: Scope) -> None:
