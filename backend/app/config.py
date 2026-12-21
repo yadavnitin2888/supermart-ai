@@ -67,15 +67,16 @@ class Settings(BaseSettings):
             "openrouter": self.openrouter_api_key,
         }[provider].strip()
 
-      def db_url(self, user: str, password: str) -> URL:
+    def db_url(self, user: str, password: str) -> URL:
+        host = self.postgres_host.strip()
         query = {}
-        if self.postgres_host.strip() not in ("127.0.0.1", "localhost"):
+        if host not in ("127.0.0.1", "localhost"):
             query["sslmode"] = "require"
         return URL.create(
             "postgresql+psycopg",
             username=user.strip(),
             password=password.strip(),
-            host=self.postgres_host.strip(),
+            host=host,
             port=self.postgres_port,
             database=self.postgres_db.strip(),
             query=query,
