@@ -1,10 +1,10 @@
-
 import logging
 from contextlib import asynccontextmanager
 from threading import Thread
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.ai.llm import is_configured
 from app.ai.router.intent import routes
@@ -68,6 +68,32 @@ app = FastAPI(
     title="SuperMart AI",
     lifespan=lifespan,
 )
+
+
+# --------------------------------------------------
+# Catch-All Exception Middleware
+# (Added BEFORE CORSMiddleware so CORS wraps it)
+# --------------------------------------------------
+
+@app.middleware("http")
+async def catch_unhandled_exceptions(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception:
+        _app_log.exception(
+            "Unhandled error on %s %s",
+            request.method,
+            request.url.path,
+        )
+        return JSONResponse(
+            {
+                "error": {
+                    "code": "internal_error",
+                    "message": "Internal server error",
+                }
+            },
+            status_code=500,
+        )
 
 
 # --------------------------------------------------
