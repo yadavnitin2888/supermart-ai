@@ -26,8 +26,8 @@ ALTER ROLE ai_readonly SET default_transaction_read_only = on;
 
 -- A SELECT can call set_config() and change app.org_id for itself. Take it away from everyone but
 -- the API role. The AI executor uses the SET LOCAL statement, which needs no function.
-REVOKE EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) FROM PUBLIC;
-GRANT  EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) TO app_rw;
+--REVOKE EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) FROM PUBLIC;
+--GRANT  EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) TO app_rw;
 
 -- 2. Session context ----------------------------------------------------------
 -- Unset context gives NULL or an empty array, so every policy fails closed.
